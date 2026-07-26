@@ -36,7 +36,7 @@ return {
         -- Provided by kanagawa.nvim, not by lualine; kanagawa must load first.
         theme = "kanagawa",
         globalstatus = true,
-        component_separators = { left = "│", right = "│" },
+        component_separators = { left = "", right = "" },
         section_separators = { left = "", right = "" },
         disabled_filetypes = { statusline = { "neo-tree" } },
       },
@@ -68,6 +68,8 @@ return {
         mode = "buffers",
         diagnostics = "nvim_lsp",
         always_show_bufferline = false,
+        separator_style = "thin",
+        hover = { enabled = true, delay = 150, reveal = { "close" } },
         diagnostics_indicator = function(count, level)
           local icon = level:match("error") and " " or " "
           return " " .. icon .. count
@@ -93,7 +95,7 @@ return {
       indent = { char = "│", tab_char = "│" },
       scope = { enabled = true, show_start = false, show_end = false },
       exclude = {
-        filetypes = { "help", "neo-tree", "Trouble", "lazy", "mason", "notify", "checkhealth" },
+        filetypes = { "help", "neo-tree", "Trouble", "lazy", "mason", "notify", "checkhealth", "alpha" },
       },
     },
   },
