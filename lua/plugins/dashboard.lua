@@ -1,0 +1,58 @@
+return {
+  {
+    "goolord/alpha-nvim",
+    event = "VimEnter",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    config = function()
+      local alpha = require("alpha")
+      local dashboard = require("alpha.themes.dashboard")
+      local version = vim.version()
+
+      dashboard.section.header.val = {
+        "      _       _      _          ",
+        "  __ _ _   _(_) ___| |_    __ _ ",
+        " / _` | | | | |/ _ \\ __|  / _` |",
+        "| (_| | |_| | |  __/ |_  | (_| |",
+        " \\__, |\\__,_|_|\\___|\\__|  \\__,_|",
+        " |___/                         ",
+        "        quiet glass · Neovim       ",
+      }
+      dashboard.section.header.opts.hl = "Comment"
+
+      dashboard.section.buttons.val = {
+        dashboard.button("f", "󰈞  Find files", "<cmd>Telescope find_files<cr>"),
+        dashboard.button("r", "󰄉  Recent files", "<cmd>Telescope oldfiles<cr>"),
+        dashboard.button("g", "󰱼  Live grep", "<cmd>Telescope live_grep<cr>"),
+        dashboard.button("e", "󰙅  File explorer", "<cmd>Neotree toggle<cr>"),
+        dashboard.button("l", "󰒲  Plugin manager", "<cmd>Lazy<cr>"),
+        dashboard.button("q", "󰅚  Quit", "<cmd>qa<cr>"),
+      }
+
+      dashboard.section.footer.val = string.format(
+        "Neovim v%d.%d.%d  ·  %s",
+        version.major,
+        version.minor,
+        version.patch,
+        os.date("%Y-%m-%d %H:%M")
+      )
+      dashboard.section.footer.opts.hl = "Comment"
+
+      dashboard.config.opts.autostart = false
+      alpha.setup(dashboard.config)
+      alpha.config = dashboard.config
+
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = "alpha",
+        callback = function(args)
+          vim.bo[args.buf].buflisted = false
+        end,
+      })
+
+      local first_line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]
+      if vim.fn.argc() == 0 and vim.uv.guess_handle(0) ~= "pipe" and first_line == "" then
+        alpha.start(false)
+      end
+
+    end,
+  },
+}
