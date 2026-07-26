@@ -49,6 +49,11 @@ assert(
   not vim.uv.fs_stat(config_root .. "/assets/dashboard.png"),
   "dashboard PNG must be removed"
 )
+local plugin_files = vim.fn.glob(config_root .. "/lua/plugins/**/*.lua", false, true)
+for _, plugin_file in ipairs(plugin_files) do
+  local plugin_spec = table.concat(vim.fn.readfile(plugin_file), "\n")
+  assert(not plugin_spec:find("3rd/image.nvim", 1, true), "3rd/image.nvim plugin declaration must be removed")
+end
 local lazy_lock = vim.json.decode(table.concat(vim.fn.readfile(config_root .. "/lazy-lock.json"), "\n"))
 assert(lazy_lock["image.nvim"] == nil, "image.nvim must be removed")
 assert(vim.fn.hlexists("AlphaArtOuter") == 1, "outer artwork highlight must exist")
