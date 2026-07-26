@@ -18,9 +18,33 @@ return {
       { "<leader>fc", function()
           require("telescope.builtin").find_files({ cwd = vim.fn.stdpath("config") })
         end, desc = "Find config file" },
+      { "<leader>fH", function()
+          require("telescope.builtin").find_files({
+            cwd = vim.fn.expand("~"),
+            hidden = true,
+            no_ignore = true,
+            file_ignore_patterns = {},
+          })
+        end, desc = "Find files (home)" },
+      -- cheatsheet
+      { "<leader>uc", function()
+          require("telescope.builtin").find_files({ cwd = vim.fn.expand("~/Development/nvim-cheatsheet") })
+        end, desc = "Cheatsheet: jump to topic" },
+      { "<leader>uC", function()
+          require("telescope.builtin").live_grep({ cwd = vim.fn.expand("~/Development/nvim-cheatsheet") })
+        end, desc = "Cheatsheet: search contents" },
       -- search
       { "<leader>sg", "<cmd>Telescope live_grep<cr>", desc = "Grep (project)" },
       { "<leader>sw", "<cmd>Telescope grep_string<cr>", desc = "Grep word under cursor" },
+      { "<leader>sH", function()
+          require("telescope.builtin").live_grep({
+            cwd = vim.fn.expand("~"),
+            additional_args = function()
+              return { "--hidden", "--no-ignore" }
+            end,
+            file_ignore_patterns = {},
+          })
+        end, desc = "Grep (home)" },
       { "<leader>sb", "<cmd>Telescope current_buffer_fuzzy_find<cr>", desc = "Search in buffer" },
       { "<leader>sh", "<cmd>Telescope help_tags<cr>", desc = "Help pages" },
       { "<leader>sk", "<cmd>Telescope keymaps<cr>", desc = "Keymaps" },

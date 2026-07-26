@@ -56,3 +56,31 @@ map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit all" })
 -- Lazy UI
 map("n", "<leader>uL", "<cmd>Lazy<cr>", { desc = "Lazy plugin manager" })
 map("n", "<leader>uM", "<cmd>Mason<cr>", { desc = "Mason tool manager" })
+
+-- Cheatsheet: `:Cheatsheet` opens the index, `:Cheatsheet <topic>` opens one file.
+local cheatsheet_dir = vim.fn.expand("~/Development/nvim-cheatsheet")
+
+local function cheatsheet_topics()
+  local names = {}
+  for name, type in vim.fs.dir(cheatsheet_dir) do
+    if type == "file" and name:match("%.md$") then
+      table.insert(names, (name:gsub("%.md$", "")))
+    end
+  end
+  table.sort(names)
+  return names
+end
+
+vim.api.nvim_create_user_command("Cheatsheet", function(args)
+  local target = args.args ~= "" and (args.args .. ".md") or "00-index.md"
+  local path = cheatsheet_dir .. "/" .. target
+  if vim.fn.filereadable(path) == 0 then
+    vim.notify("Cheatsheet not found: " .. path, vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd.edit(vim.fn.fnameescape(path))
+end, {
+  nargs = "?",
+  complete = cheatsheet_topics,
+  desc = "Open the Neovim cheatsheet",
+})
