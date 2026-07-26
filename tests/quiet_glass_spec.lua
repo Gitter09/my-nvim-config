@@ -43,7 +43,7 @@ local function count_buttons(layout)
 end
 local function find_artwork(layout)
   for _, element in ipairs(layout) do
-    if element.type == "text" and type(element.val) == "table" and #element.val >= 18 then
+    if element.type == "text" and type(element.val) == "table" and #element.val >= 1 then
       return element
     end
     if type(element.val) == "table" then
@@ -57,12 +57,63 @@ end
 
 local artwork = find_artwork(alpha.config.layout)
 assert(artwork, "dashboard must contain an artwork text group")
-assert(#artwork.val >= 18 and #artwork.val <= 22, "dashboard artwork must contain 18–22 lines")
+
+-- Blank canvas cells may be ASCII whitespace or Unicode Braille blank (U+2800).
+-- Both are visually empty when calculating the retained subject bounds.
+local function visual_blank(character)
+  return character == "⠀" or character:match("^%s$") ~= nil
+end
+
+local function visual_bounds(rows)
+  local min_row, min_col, max_row, max_col
+  for row, line in ipairs(rows) do
+    for col, character in ipairs(vim.fn.split(line, [[\zs]])) do
+      if not visual_blank(character) then
+        min_row = math.min(min_row or row, row)
+        max_row = math.max(max_row or row, row)
+        min_col = math.min(min_col or col, col)
+        max_col = math.max(max_col or col, col)
+      end
+    end
+  end
+  return min_row, min_col, max_row, max_col
+end
+
+-- Keep the contiguous dense subject and its local effects, not the 38x260
+-- canvas whose sparse perimeter speckles make it unusable in a 171-column pane.
+assert_equal(#artwork.val, 12, "dashboard artwork must reject the padded 38x260 canvas")
+assert_equal(
+  vim.fn.sha256(table.concat(artwork.val, "\n")),
+  "4f15dd24a7e13a6f9fae643919cd3d8caa02fa668438a601598f2cf362314d96",
+  "dashboard artwork must exactly preserve the cropped dense subject"
+)
+local min_row, min_col, max_row, max_col = visual_bounds(artwork.val)
+assert(
+  vim.deep_equal({ min_row, min_col, max_row, max_col }, { 1, 1, 12, 150 }),
+  "dashboard artwork must be the visual nonblank bounds of the retained subject"
+)
 for _, line in ipairs(artwork.val) do
-  assert(
-    vim.fn.strdisplaywidth(line) <= 68,
-    string.format("dashboard artwork must not exceed 68 display columns: %s", line)
-  )
+  assert(vim.fn.strdisplaywidth(line) <= 171, "dashboard artwork must fit a 171-column pane")
+end
+assert(
+  #artwork.val + count_buttons(alpha.config.layout) + 1 <= 40,
+  "dashboard artwork, six actions, and footer must fit a 40-row pane"
+)
+
+local expected_bands = {
+  AlphaArtOuter = false,
+  AlphaArtCore = false,
+  AlphaArtRing = false,
+}
+for _, row_highlights in ipairs(artwork.opts.hl) do
+  for _, span in ipairs(row_highlights) do
+    if expected_bands[span[1]] ~= nil then
+      expected_bands[span[1]] = true
+    end
+  end
+end
+for group, present in pairs(expected_bands) do
+  assert(present, "dashboard artwork must retain the " .. group .. " color band")
 end
 
 
