@@ -57,12 +57,44 @@ end
 
 local artwork = find_artwork(alpha.config.layout)
 assert(artwork, "dashboard must contain an artwork text group")
-assert(#artwork.val >= 18 and #artwork.val <= 22, "dashboard artwork must contain 18–22 lines")
+
+-- The supplied composition has 38 nonblank rows; crop only its outer blank
+-- margins, never its glyph rows or relative layout.
+local expected_artwork_rows = 38
+assert_equal(
+  #artwork.val,
+  expected_artwork_rows,
+  "dashboard artwork must retain every cropped user-supplied source row"
+)
+
+local function has_visible_braille(line)
+  for _, character in ipairs(vim.fn.split(line, [[\zs]])) do
+    local codepoint = vim.fn.char2nr(character)
+    if codepoint > 0x2800 and codepoint <= 0x28FF then
+      return true
+    end
+  end
+  return false
+end
+
 for _, line in ipairs(artwork.val) do
-  assert(
-    vim.fn.strdisplaywidth(line) <= 68,
-    string.format("dashboard artwork must not exceed 68 display columns: %s", line)
-  )
+  assert(has_visible_braille(line), "dashboard artwork must retain dense visible Braille content")
+end
+
+local expected_bands = {
+  AlphaArtOuter = false,
+  AlphaArtCore = false,
+  AlphaArtRing = false,
+}
+for _, row_highlights in ipairs(artwork.opts.hl) do
+  for _, span in ipairs(row_highlights) do
+    if expected_bands[span[1]] ~= nil then
+      expected_bands[span[1]] = true
+    end
+  end
+end
+for group, present in pairs(expected_bands) do
+  assert(present, "dashboard artwork must retain the " .. group .. " color band")
 end
 
 
