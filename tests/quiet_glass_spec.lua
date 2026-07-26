@@ -43,6 +43,35 @@ local function count_buttons(layout)
 end
 
 assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
+local dashboard_image_ok, dashboard_image = pcall(require, "config.dashboard_image")
+assert(dashboard_image_ok, "dashboard image lifecycle module must load")
+assert(
+  vim.fn.filereadable(vim.fn.stdpath("config") .. "/assets/dashboard.png") == 1,
+  "dashboard image asset must be bundled with the configuration"
+)
+local image_plugin = dofile("lua/plugins/dashboard-image.lua")[1]
+assert(image_plugin[1] == "3rd/image.nvim", "image.nvim must be declared")
+assert(image_plugin.opts.backend == "kitty", "image.nvim must use the Kitty backend")
+assert(image_plugin.opts.processor == "magick_cli", "image.nvim must use the ImageMagick CLI processor")
+assert(
+  vim.uv.fs_stat(vim.fn.stdpath("data") .. "/lazy/image.nvim"),
+  "image.nvim must be installed"
+)
+assert(type(dashboard_image.setup) == "function", "dashboard image lifecycle must expose setup")
+local alpha_setup_ok, alpha_setup_result = pcall(dashboard_image.setup, 0)
+assert(alpha_setup_ok and alpha_setup_result == true, "Alpha dashboard must register image lifecycle")
+local alpha_render_ok, alpha_render_result = pcall(dashboard_image.render, 0)
+assert(
+  alpha_render_ok and alpha_render_result == false,
+  "headless dashboard rendering must skip terminal graphics without failing startup"
+)
+
+local non_dashboard_buffer = vim.api.nvim_create_buf(false, true)
+vim.bo[non_dashboard_buffer].filetype = "lua"
+local render_ok, render_result = pcall(dashboard_image.render, non_dashboard_buffer)
+assert(render_ok and render_result == false, "non-Alpha buffers must not request a dashboard image")
+dashboard_image.clear(non_dashboard_buffer)
+vim.api.nvim_buf_delete(non_dashboard_buffer, { force = true })
 
 local empty_stdin = vim.fn.tempname()
 vim.fn.writefile({}, empty_stdin)

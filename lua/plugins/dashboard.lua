@@ -7,17 +7,9 @@ return {
       local alpha = require("alpha")
       local dashboard = require("alpha.themes.dashboard")
       local version = vim.version()
+      local dashboard_image = require("config.dashboard_image")
 
-      dashboard.section.header.val = {
-        "      _       _      _          ",
-        "  __ _ _   _(_) ___| |_    __ _ ",
-        " / _` | | | | |/ _ \\ __|  / _` |",
-        "| (_| | |_| | |  __/ |_  | (_| |",
-        " \\__, |\\__,_|_|\\___|\\__|  \\__,_|",
-        " |___/                         ",
-        "        quiet glass · Neovim       ",
-      }
-      dashboard.section.header.opts.hl = "AlphaHeader"
+      dashboard.section.header.val = {}
 
       dashboard.section.buttons.val = {
         dashboard.button("f", "󰈞  Find files", "<cmd>Telescope find_files<cr>"),
@@ -42,6 +34,13 @@ return {
       )
       dashboard.section.footer.opts.hl = "AlphaFooter"
 
+      dashboard.config.layout = {
+        { type = "padding", val = 2 },
+        { type = "padding", val = 17 },
+        dashboard.section.buttons,
+        { type = "padding", val = 2 },
+        dashboard.section.footer,
+      }
       dashboard.config.opts.autostart = false
       alpha.setup(dashboard.config)
       alpha.config = dashboard.config
@@ -50,6 +49,7 @@ return {
         pattern = "alpha",
         callback = function(args)
           vim.bo[args.buf].buflisted = false
+          dashboard_image.setup(args.buf)
         end,
       })
 
