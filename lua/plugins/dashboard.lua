@@ -7,9 +7,49 @@ return {
       local alpha = require("alpha")
       local dashboard = require("alpha.themes.dashboard")
       local version = vim.version()
-      local dashboard_image = require("config.dashboard_image")
 
-      dashboard.section.header.val = {}
+      local outer, core, ring = "AlphaArtOuter", "AlphaArtCore", "AlphaArtRing"
+      local artwork, artwork_highlights = {}, {}
+      local function add_artwork_line(...)
+        local line, highlights, start = {}, {}, 0
+        for _, part in ipairs({ ... }) do
+          local group, text = part[1], part[2]
+          if text ~= "" then
+            line[#line + 1] = text
+            highlights[#highlights + 1] = { group, start, start + #text }
+            start = start + #text
+          end
+        end
+        artwork[#artwork + 1] = table.concat(line)
+        artwork_highlights[#artwork_highlights + 1] = highlights
+      end
+
+      add_artwork_line({ outer, "⢀" }, { core, "⣀⣀" }, { ring, "⣀⣀" }, { core, "⣀⣀" }, { outer, "⡀" })
+      add_artwork_line({ outer, "⢀⣠" }, { core, "⣶⣿⣿⣿" }, { ring, "⣿⣿" }, { core, "⣿⣿⣶" }, { outer, "⣄⡀" })
+      add_artwork_line({ outer, "⢀⣴⣿⠟" }, { core, "⠋⠁⠀⢀" }, { ring, "⣀⣀" }, { core, "⡀⠀⠈⠙" }, { outer, "⠻⣿⣦⡀" })
+      add_artwork_line({ outer, "⣠⣿⠟⠁⠀" }, { core, "⢀⣤⣶⣿" }, { ring, "⣿⣿" }, { core, "⣿⣶⣤⡀" }, { outer, "⠀⠈⠻⣿⣄" })
+      add_artwork_line({ outer, "⣰⣿⠏⠀" }, { core, "⣠⣿⠟⠋" }, { ring, "⠉⠉" }, { core, "⠉⠙⠻⣿⣄" }, { outer, "⠀⠹⣿⣆" })
+      add_artwork_line({ outer, "⣼⡿⠁⠀" }, { core, "⣰⣿⠏⠀⣠" }, { ring, "⣤⣶⣶" }, { core, "⣤⣄⠀⠹⣿⣆" }, { outer, "⠀⠈⢿⣧" })
+      add_artwork_line({ outer, "⣿⠃⠀⠀" }, { core, "⢸⣿⠀⣰⣿⠟" }, { ring, "⠋⠉⠉" }, { core, "⠙⠻⣿⣆⠀⣿⡇" }, { outer, "⠀⠀⠘⣿" })
+      add_artwork_line({ outer, "⣿⠀⠀⠀" }, { core, "⢸⣿⠀⣿⠏⠀" }, { ring, "⢀⣤⣤⣀" }, { core, "⡀⠀⠹⣿⠀⣿⡇" }, { outer, "⠀⠀⠀⣿" })
+      add_artwork_line({ outer, "⣿⠀⠀⠀" }, { core, "⢸⣿⠀⣿⠀⢰" }, { ring, "⣿⣿⣿⣿" }, { core, "⡆⠀⣿⠀⣿⡇" }, { outer, "⠀⠀⠀⣿" })
+      add_artwork_line({ outer, "⣿⠀⠀⠀" }, { core, "⢸⣿⠀⣿⠀⢸" }, { ring, "⢸⣿⣿⡇" }, { core, "⠀⣿⠀⣿⡇" }, { outer, "⠀⠀⠀⣿" })
+      add_artwork_line({ outer, "⣿⠀⠀⠀" }, { core, "⢸⣿⠀⣿⠀⢸" }, { ring, "⢸⣿⡿⡇" }, { core, "⠀⣿⠀⣿⡇" }, { outer, "⠀⠀⠀⣿" })
+      add_artwork_line({ outer, "⣿⠀⠀⠀" }, { core, "⢸⣿⠀⣿⠀⢸" }, { ring, "⢸⣿⣿⡇" }, { core, "⠀⣿⠀⣿⡇" }, { outer, "⠀⠀⠀⣿" })
+      add_artwork_line({ outer, "⠹⣿⣆⠀" }, { core, "⢸⣿⡄⠈⣿⣦" }, { ring, "⣀⣀⣴" }, { core, "⣿⠋⢠⣿⡇" }, { outer, "⠀⣰⣿⠏" })
+      add_artwork_line({ outer, "⠙⣿⣦⠀" }, { core, "⠘⣿⣷⡀" }, { ring, "⠙⠻⠋" }, { core, "⢀⣾⣿⠁" }, { outer, "⠀⣰⣿⠃" })
+      add_artwork_line({ outer, "⠈⢿⣦⠀" }, { core, "⠘⣿⣿⣦⡀" }, { ring, "⠈⠉" }, { core, "⢀⣴⣿⣿⠃" }, { outer, "⠀⣴⡿⠁" })
+      add_artwork_line({ outer, "⠘⢿⣦⡀" }, { core, "⠀⠙⢿⣿⣿" }, { ring, "⣶⣶" }, { core, "⣿⣿⡿⠋" }, { outer, "⠀⢀⣴⡿⠃" })
+      add_artwork_line({ outer, "⠙⢿⣷⣄" }, { core, "⠀⠈⠙⠻" }, { ring, "⢿⣿" }, { core, "⡿⠟⠋" }, { outer, "⠀⣠⣾⡿⠋" })
+      add_artwork_line({ outer, "⠙⠻⣿⣷" }, { core, "⣦⣤" }, { ring, "⣀⣀" }, { core, "⣤⣴⣾⣿" }, { outer, "⠟⠋" })
+      add_artwork_line({ outer, "⠈⠙⠻⢿" }, { core, "⣿" }, { ring, "⣿" }, { core, "⣿⡿⠟" }, { outer, "⠋" })
+      add_artwork_line({ outer, "⠈⠉" }, { core, "⠛" }, { ring, "⠛" }, { core, "⠛⠉" }, { outer, "⠁" })
+
+      dashboard.section.header.val = artwork
+      dashboard.section.header.opts = {
+        position = "center",
+        hl = artwork_highlights,
+      }
 
       dashboard.section.buttons.val = {
         dashboard.button("f", "󰈞  Find files", "<cmd>Telescope find_files<cr>"),
@@ -35,8 +75,8 @@ return {
       dashboard.section.footer.opts.hl = "AlphaFooter"
 
       dashboard.config.layout = {
-        { type = "padding", val = 2 },
-        { type = "padding", val = 1 },
+        dashboard.section.header,
+        { type = "padding", val = 3 },
         dashboard.section.buttons,
         { type = "padding", val = 2 },
         dashboard.section.footer,
@@ -49,7 +89,6 @@ return {
         pattern = "alpha",
         callback = function(args)
           vim.bo[args.buf].buflisted = false
-          dashboard_image.setup(args.buf)
         end,
       })
 
