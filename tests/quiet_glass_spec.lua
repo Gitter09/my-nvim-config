@@ -18,7 +18,19 @@ assert(vim.fn.maparg("<Space>fH", "n") ~= "", "home file search mapping must rem
 assert(vim.fn.maparg("<Space>e", "n") ~= "", "Neo-tree mapping must remain")
 assert(vim.fn.exists(":Cheatsheet") == 2, "Cheatsheet command must remain")
 
-local buttons = alpha.config.layout[2].val
-assert_equal(#buttons, 6, "dashboard must expose six actions")
+local function count_buttons(layout)
+  local count = 0
+  for _, element in ipairs(layout) do
+    if element.type == "button" then
+      count = count + 1
+    end
+    if type(element.val) == "table" then
+      count = count + count_buttons(element.val)
+    end
+  end
+  return count
+end
+
+assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
 assert(vim.fn.has("nvim-0.12") == 1, "test requires Neovim 0.12")
 print("QUIET_GLASS_SPEC_OK")
