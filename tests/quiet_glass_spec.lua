@@ -55,71 +55,44 @@ local function find_artwork(layout)
   end
 end
 
-local artwork = find_artwork(alpha.config.layout)
-assert(artwork, "dashboard must contain an artwork text group")
+assert(not find_artwork(alpha.config.layout), "dashboard must not render header artwork")
+assert_equal(#alpha.config.layout, 1, "dashboard layout must be one centered group")
+local root = alpha.config.layout[1]
+assert_equal(root.type, "group", "dashboard root element must be a group")
+assert_equal(root.opts.position, "v_center", "dashboard group must be vertically centered")
 
--- Blank canvas cells may be ASCII whitespace or Unicode Braille blank (U+2800).
--- Both are visually empty when calculating the retained subject bounds.
-local function visual_blank(character)
-  return character == "⠀" or character:match("^%s$") ~= nil
-end
-
-local function visual_bounds(rows)
-  local min_row, min_col, max_row, max_col
-  for row, line in ipairs(rows) do
-    for col, character in ipairs(vim.fn.split(line, [[\zs]])) do
-      if not visual_blank(character) then
-        min_row = math.min(min_row or row, row)
-        max_row = math.max(max_row or row, row)
-        min_col = math.min(min_col or col, col)
-        max_col = math.max(max_col or col, col)
-      end
+local function assert_centered_elements(layout)
+  for _, element in ipairs(layout) do
+    if element.type == "button" or (element.type == "text" and type(element.val) == "string") then
+      assert_equal(element.opts.position, "center", "dashboard content must be horizontally centered")
     end
-  end
-  return min_row, min_col, max_row, max_col
-end
-
--- The supplied 81x260 Braille canvas has a 23x171 maximum-density component
--- window at source rows 36–58 and columns 79–249 (one-based). It preserves
--- the black-hole core and contiguous accretion detail without a visual blank
--- border while fitting the complete dashboard layout in a 40-row pane.
-assert_equal(#artwork.val, 23, "dashboard artwork must preserve the later dense subject height")
-assert_equal(
-  vim.fn.sha256(table.concat(artwork.val, "\n")),
-  "22443f9894e541becd8305eadd536ea2482e99f78f748a77ed1fe788ae9faf09",
-  "dashboard artwork must exactly preserve the later dense subject"
-)
-local min_row, min_col, max_row, max_col = visual_bounds(artwork.val)
-assert(
-  vim.deep_equal({ min_row, min_col, max_row, max_col }, { 1, 1, 23, 171 }),
-  "dashboard artwork must not retain U+2800-only margins"
-)
-for _, line in ipairs(artwork.val) do
-  assert(vim.fn.strdisplaywidth(line) <= 171, "dashboard artwork must fit a 171-column pane")
-end
-assert(
-  #artwork.val + count_buttons(alpha.config.layout) + 1 <= 40,
-  "dashboard artwork, six actions, and footer must fit a 40-row pane"
-)
-
-local expected_bands = {
-  AlphaArtOuter = false,
-  AlphaArtCore = false,
-  AlphaArtRing = false,
-}
-for _, row_highlights in ipairs(artwork.opts.hl) do
-  for _, span in ipairs(row_highlights) do
-    if expected_bands[span[1]] ~= nil then
-      expected_bands[span[1]] = true
+    if type(element.val) == "table" then
+      assert_centered_elements(element.val)
     end
   end
 end
-for group, present in pairs(expected_bands) do
-  assert(present, "dashboard artwork must retain the " .. group .. " color band")
-end
+assert_centered_elements(alpha.config.layout)
 
+local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+local first, last
+for i, line in ipairs(lines) do
+  if line:match("%S") then
+    first = first or i
+    last = i
+  end
+end
+assert(first, "dashboard must render visible content")
+local win_height = vim.api.nvim_win_get_height(0)
+if win_height >= (last - first + 1) + 2 then
+  local top_gap, bottom_gap = first - 1, win_height - last
+  assert(
+    math.abs(top_gap - bottom_gap) <= 1,
+    string.format("dashboard must be vertically centered: top %d, bottom %d", top_gap, bottom_gap)
+  )
+end
 
 assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
+
 local test_file = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")
 local config_root = test_file:gsub("/tests/quiet_glass_spec.lua$", "")
 assert(
@@ -133,9 +106,6 @@ for _, plugin_file in ipairs(plugin_files) do
 end
 local lazy_lock = vim.json.decode(table.concat(vim.fn.readfile(config_root .. "/lazy-lock.json"), "\n"))
 assert(lazy_lock["image.nvim"] == nil, "image.nvim must be removed")
-assert(vim.fn.hlexists("AlphaArtOuter") == 1, "outer artwork highlight must exist")
-assert(vim.fn.hlexists("AlphaArtCore") == 1, "core artwork highlight must exist")
-assert(vim.fn.hlexists("AlphaArtRing") == 1, "ring artwork highlight must exist")
 
 local empty_stdin = vim.fn.tempname()
 vim.fn.writefile({}, empty_stdin)
