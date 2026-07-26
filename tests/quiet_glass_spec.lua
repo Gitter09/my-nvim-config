@@ -41,6 +41,30 @@ local function count_buttons(layout)
   end
   return count
 end
+local function find_artwork(layout)
+  for _, element in ipairs(layout) do
+    if element.type == "text" and type(element.val) == "table" and #element.val >= 18 then
+      return element
+    end
+    if type(element.val) == "table" then
+      local artwork = find_artwork(element.val)
+      if artwork then
+        return artwork
+      end
+    end
+  end
+end
+
+local artwork = find_artwork(alpha.config.layout)
+assert(artwork, "dashboard must contain an artwork text group")
+assert(#artwork.val >= 18 and #artwork.val <= 22, "dashboard artwork must contain 18–22 lines")
+for _, line in ipairs(artwork.val) do
+  assert(
+    vim.fn.strdisplaywidth(line) <= 68,
+    string.format("dashboard artwork must not exceed 68 display columns: %s", line)
+  )
+end
+
 
 assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
 local test_file = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")
