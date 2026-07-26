@@ -39,5 +39,21 @@ local function count_buttons(layout)
 end
 
 assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
+
+local empty_stdin = vim.fn.tempname()
+vim.fn.writefile({}, empty_stdin)
+local redirected_stdin_output = vim.fn.system(table.concat({
+  vim.fn.shellescape(vim.v.progpath),
+  "--headless",
+  vim.fn.shellescape("+lua require('alpha'); assert(vim.bo.filetype ~= 'alpha'); print('REDIRECTED_STDIN_OK')"),
+  "+qa",
+  "<",
+  vim.fn.shellescape(empty_stdin),
+}, " ") .. " 2>&1")
+vim.fn.delete(empty_stdin)
+assert(
+  redirected_stdin_output:find("REDIRECTED_STDIN_OK", 1, true),
+  "empty regular-file stdin must not open Alpha: " .. redirected_stdin_output
+)
 assert(vim.fn.has("nvim-0.12") == 1, "test requires Neovim 0.12")
 print("QUIET_GLASS_SPEC_OK")
