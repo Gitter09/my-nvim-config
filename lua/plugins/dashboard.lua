@@ -17,7 +17,7 @@ return {
         " |___/                         ",
         "        quiet glass · Neovim       ",
       }
-      dashboard.section.header.opts.hl = "Comment"
+      dashboard.section.header.opts.hl = "AlphaHeader"
 
       dashboard.section.buttons.val = {
         dashboard.button("f", "󰈞  Find files", "<cmd>Telescope find_files<cr>"),
@@ -27,6 +27,11 @@ return {
         dashboard.button("l", "󰒲  Plugin manager", "<cmd>Lazy<cr>"),
         dashboard.button("q", "󰅚  Quit", "<cmd>qa<cr>"),
       }
+      for _, button in ipairs(dashboard.section.buttons.val) do
+        button.opts.hl = "AlphaButtons"
+        button.opts.hl_shortcut = "AlphaButtons"
+      end
+
 
       dashboard.section.footer.val = string.format(
         "Neovim v%d.%d.%d  ·  %s",
@@ -35,7 +40,7 @@ return {
         version.patch,
         os.date("%Y-%m-%d %H:%M")
       )
-      dashboard.section.footer.opts.hl = "Comment"
+      dashboard.section.footer.opts.hl = "AlphaFooter"
 
       dashboard.config.opts.autostart = false
       alpha.setup(dashboard.config)
