@@ -66,6 +66,11 @@ assert_equal(
   expected_artwork_rows,
   "dashboard artwork must retain every cropped user-supplied source row"
 )
+assert_equal(
+  vim.fn.sha256(table.concat(artwork.val, "\n")),
+  "09888455a70c7acf40350e78465c7b69572f8b51a327315e95ea5aa874c28c69",
+  "dashboard artwork must exactly preserve the cropped user-supplied source"
+)
 
 local function has_visible_braille(line)
   for _, character in ipairs(vim.fn.split(line, [[\zs]])) do
