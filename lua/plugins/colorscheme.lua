@@ -27,9 +27,11 @@ return {
       set_hl(0, "AlphaFooter", { fg = palette.fujiGray })
       set_hl(0, "NormalFloat", { bg = palette.sumiInk3 })
       set_hl(0, "FloatBorder", { fg = palette.springBlue, bg = palette.sumiInk3 })
-      set_hl(0, "Pmenu", { bg = palette.sumiInk3 })
+      set_hl(0, "Pmenu", { fg = palette.fujiWhite, bg = palette.sumiInk3 })
       set_hl(0, "TelescopeNormal", { bg = palette.sumiInk3 })
       set_hl(0, "NeoTreeNormal", { bg = palette.sumiInk3 })
+      set_hl(0, "NeoTreeNormalNC", { fg = palette.fujiWhite, bg = palette.sumiInk3 })
+      set_hl(0, "NeoTreeSignColumn", { fg = palette.sumiInk6, bg = palette.sumiInk3 })
     end,
   },
 }
