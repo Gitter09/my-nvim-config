@@ -1,7 +1,7 @@
-vim.cmd("set expandtab")
-vim.cmd("set tabstop=2")
-vim.cmd("set softtabstop=2")
-vim.cmd("set shiftwidth=2")
-
+-- Entry point. Order matters:
+-- options first (it sets mapleader, which lazy.nvim requires before setup),
+-- then lazy (plugins), then keymaps/autocmds so they can override plugin defaults.
+require("config.options")
 require("config.lazy")
-require("lazy").setup("plugins")
+require("config.keymaps")
+require("config.autocmds")
