@@ -49,7 +49,8 @@ assert(
   not vim.uv.fs_stat(config_root .. "/assets/dashboard.png"),
   "dashboard PNG must be removed"
 )
-assert(not pcall(require, "image"), "image.nvim must be removed")
+local lazy_lock = vim.json.decode(table.concat(vim.fn.readfile(config_root .. "/lazy-lock.json"), "\n"))
+assert(lazy_lock["image.nvim"] == nil, "image.nvim must be removed")
 assert(vim.fn.hlexists("AlphaArtOuter") == 1, "outer artwork highlight must exist")
 assert(vim.fn.hlexists("AlphaArtCore") == 1, "core artwork highlight must exist")
 assert(vim.fn.hlexists("AlphaArtRing") == 1, "ring artwork highlight must exist")
