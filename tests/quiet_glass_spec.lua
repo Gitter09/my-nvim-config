@@ -25,6 +25,10 @@ assert(vim.fn.maparg("<Space>bd", "n") ~= "", "close buffer mapping must remain"
 assert(vim.fn.maparg("<Space>bo", "n") ~= "", "close others mapping must remain")
 assert(vim.fn.exists(":Cheatsheet") == 2, "Cheatsheet command must remain")
 
+local telescope_defaults = dofile("lua/plugins/telescope.lua")[1].opts().defaults
+assert_equal(telescope_defaults.selection_caret, "  ", "Telescope selection prefix must reserve two columns")
+assert_equal(telescope_defaults.entry_prefix, "  ", "Telescope unselected prefix must reserve two columns")
+
 local function count_buttons(layout)
   local count = 0
   for _, element in ipairs(layout) do
