@@ -20,6 +20,9 @@ assert(highlight("NeoTreeNormal").bg ~= nil, "NeoTreeNormal must remain readable
 assert(vim.fn.maparg("<Space>ff", "n") ~= "", "project file search mapping must remain")
 assert(vim.fn.maparg("<Space>fH", "n") ~= "", "home file search mapping must remain")
 assert(vim.fn.maparg("<Space>e", "n") ~= "", "Neo-tree mapping must remain")
+assert(vim.fn.maparg("<Space>bb", "n") ~= "", "alternate buffer mapping must remain")
+assert(vim.fn.maparg("<Space>bd", "n") ~= "", "close buffer mapping must remain")
+assert(vim.fn.maparg("<Space>bo", "n") ~= "", "close others mapping must remain")
 assert(vim.fn.exists(":Cheatsheet") == 2, "Cheatsheet command must remain")
 
 local function count_buttons(layout)
