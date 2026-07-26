@@ -7,7 +7,6 @@ return {
       local alpha = require("alpha")
       local dashboard = require("alpha.themes.dashboard")
       local version = vim.version()
-      local dashboard_image = require("config.dashboard_image")
 
       dashboard.section.header.val = {}
 
@@ -35,8 +34,6 @@ return {
       dashboard.section.footer.opts.hl = "AlphaFooter"
 
       dashboard.config.layout = {
-        { type = "padding", val = 2 },
-        { type = "padding", val = 1 },
         dashboard.section.buttons,
         { type = "padding", val = 2 },
         dashboard.section.footer,
@@ -49,7 +46,6 @@ return {
         pattern = "alpha",
         callback = function(args)
           vim.bo[args.buf].buflisted = false
-          dashboard_image.setup(args.buf)
         end,
       })
 
