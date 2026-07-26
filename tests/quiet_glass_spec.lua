@@ -79,18 +79,20 @@ local function visual_bounds(rows)
   return min_row, min_col, max_row, max_col
 end
 
--- Keep the contiguous dense subject and its local effects, not the 38x260
--- canvas whose sparse perimeter speckles make it unusable in a 171-column pane.
-assert_equal(#artwork.val, 12, "dashboard artwork must reject the padded 38x260 canvas")
+-- The supplied 81x260 Braille canvas has a 23x171 maximum-density component
+-- window at source rows 36–58 and columns 79–249 (one-based). It preserves
+-- the black-hole core and contiguous accretion detail without a visual blank
+-- border while fitting the complete dashboard layout in a 40-row pane.
+assert_equal(#artwork.val, 23, "dashboard artwork must preserve the later dense subject height")
 assert_equal(
   vim.fn.sha256(table.concat(artwork.val, "\n")),
-  "4f15dd24a7e13a6f9fae643919cd3d8caa02fa668438a601598f2cf362314d96",
-  "dashboard artwork must exactly preserve the cropped dense subject"
+  "22443f9894e541becd8305eadd536ea2482e99f78f748a77ed1fe788ae9faf09",
+  "dashboard artwork must exactly preserve the later dense subject"
 )
 local min_row, min_col, max_row, max_col = visual_bounds(artwork.val)
 assert(
-  vim.deep_equal({ min_row, min_col, max_row, max_col }, { 1, 1, 12, 150 }),
-  "dashboard artwork must be the visual nonblank bounds of the retained subject"
+  vim.deep_equal({ min_row, min_col, max_row, max_col }, { 1, 1, 23, 171 }),
+  "dashboard artwork must not retain U+2800-only margins"
 )
 for _, line in ipairs(artwork.val) do
   assert(vim.fn.strdisplaywidth(line) <= 171, "dashboard artwork must fit a 171-column pane")
