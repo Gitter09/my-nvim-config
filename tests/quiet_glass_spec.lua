@@ -43,6 +43,11 @@ local function count_buttons(layout)
 end
 
 assert_equal(count_buttons(alpha.config.layout), 6, "dashboard must expose six actions")
+assert_equal(
+  alpha.config.layout[2].val,
+  1,
+  "dashboard must leave image height to image.nvim virtual padding"
+)
 local dashboard_image_ok, dashboard_image = pcall(require, "config.dashboard_image")
 assert(dashboard_image_ok, "dashboard image lifecycle module must load")
 assert(

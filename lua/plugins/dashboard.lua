@@ -36,7 +36,7 @@ return {
 
       dashboard.config.layout = {
         { type = "padding", val = 2 },
-        { type = "padding", val = 17 },
+        { type = "padding", val = 1 },
         dashboard.section.buttons,
         { type = "padding", val = 2 },
         dashboard.section.footer,
